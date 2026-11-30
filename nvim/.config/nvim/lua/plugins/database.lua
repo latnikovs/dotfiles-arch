@@ -129,6 +129,10 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Column names stay on top while scrolling a result (config/db_sticky.lua)
 require("config.db_sticky").setup()
 
+-- Each query buffer keeps its own result, shown when you go to the query
+-- and deleted with it (config/db_results.lua)
+require("config.db_results").setup()
+
 -- Production connections in red: the winbar of their query and result
 -- windows, and their line in the drawer (config/db_env.lua)
 require("config.db_env").setup()
