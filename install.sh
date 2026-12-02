@@ -893,11 +893,29 @@ sudo sed -i '/^FONT=/d' /etc/vconsole.conf
 echo "FONT=$console_font" | sudo tee -a /etc/vconsole.conf >/dev/null
 
 step 'Keyring and SSH agent'
-# Keyring: unlocked with the login password (tty or tuigreet), and re-encrypted
-# when passwd changes it. An auto-login has no password, so the keyring asks for
-# it once, the first time an app needs a secret. PAM keeps one stack per type, so
-# appending lands each line last in its stack; optional means a keyring failure
-# never blocks a login.
+# Keyring: the default one, where apps keep their secrets (Brave's storage key, the
+# git and gh tokens), has no password, as in Omarchy: the auto-login has none to unlock
+# it with, so it would ask every boot. It sits on the LUKS disk, and an unlocked keyring
+# is open to every app of the user anyway. Made only before any app has made one; an
+# existing keyring gets an empty password through its change-password dialog.
+keyrings=$HOME/.local/share/keyrings
+if [[ ! -e $keyrings/default && ! -e $keyrings/Default_Keyring.keyring ]]; then
+  install -d -m700 "$keyrings"
+  (umask 077 && cat >"$keyrings/Default_Keyring.keyring" <<KEYRING
+[keyring]
+display-name=Default Keyring
+ctime=$(date +%s)
+mtime=0
+lock-on-idle=false
+lock-after=false
+KEYRING
+  )
+  echo Default_Keyring >"$keyrings/default"
+fi
+# The login keyring is still unlocked with the login password (tty or tuigreet), and
+# re-encrypted when passwd changes it. PAM keeps one stack per type, so appending
+# lands each line last in its stack; optional means a keyring failure never blocks
+# a login.
 pam_add() {
   grep -qxF "$2" "$1" || echo "$2" | sudo tee -a "$1" >/dev/null
 }
