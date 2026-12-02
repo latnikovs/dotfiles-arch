@@ -1,0 +1,11 @@
+[Plymouth Theme]
+Name=Nord
+Description=Nord boot splash: the Arch logo, and the disk password field
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nord
+ScriptFile=/usr/share/plymouth/themes/nord/nord.script
+# Copied into the initramfs as Plymouth.ttf by the mkinitcpio hook
+Font=JetBrainsMono Nerd Font 13
+MonospaceFont=JetBrainsMono Nerd Font 13

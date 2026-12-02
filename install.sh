@@ -283,7 +283,7 @@ section dotfiles Dotfiles
 step 'Linking configs (stow)'
 for pkg in */; do
   pkg=${pkg%/}
-  [[ $pkg == machines || $pkg == keepassxc || $pkg == browser-policies || $pkg == greeter || $pkg == console || $pkg == syncthing || $pkg == limine || $pkg == archinstall ]] && continue
+  [[ $pkg == machines || $pkg == keepassxc || $pkg == browser-policies || $pkg == greeter || $pkg == console || $pkg == syncthing || $pkg == limine || $pkg == archinstall || $pkg == plymouth ]] && continue
   stow --no-folding --restow -t "$HOME" "$pkg"
 done
 
@@ -740,12 +740,44 @@ CONF
 fi
 
 section desktop Desktop
+step 'Boot splash (Plymouth)'
+# Plymouth: a Nord splash (plymouth/nord) from early boot until the login screen, with
+# the disk password field in it: the encrypt hook asks through Plymouth when it runs,
+# and falls back to its text prompt when it doesn't. Its hook goes right after udev
+# (systemd, in a systemd-based initramfs), before encrypt. The initramfs is rebuilt
+# with the kernel command line below.
+initramfs_stale=no
+if pacman -Si plymouth &>/dev/null; then
+  sudo pacman -S --needed --noconfirm plymouth
+  theme_dir=/usr/share/plymouth/themes/nord
+  if ! diff -rq plymouth/nord "$theme_dir" &>/dev/null; then
+    sudo rm -rf "$theme_dir"
+    sudo install -Dm644 -t "$theme_dir" plymouth/nord/*
+    initramfs_stale=yes
+  fi
+  if [[ $(plymouth-set-default-theme) != nord ]]; then
+    sudo plymouth-set-default-theme nord
+    initramfs_stale=yes
+  fi
+  hooks_conf=$(grep -l '^HOOKS=' /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf 2>/dev/null | tail -n 1 || true)
+  if [[ -n $hooks_conf ]] && ! grep -qE '^HOOKS=.*\<plymouth\>' "$hooks_conf"; then
+    plymouth_after=udev
+    grep -qE '^HOOKS=.*\<systemd\>' "$hooks_conf" && plymouth_after=systemd
+    sudo sed -i -E "/^HOOKS=/s/\<$plymouth_after\>/& plymouth/" "$hooks_conf"
+    initramfs_stale=yes
+  fi
+fi
+
 step 'Quiet boot'
-# No kernel or systemd messages on screen during boot: black until the disk password
-# prompt or the login screen. systemd's status lines still show when a unit fails or
-# startup stalls, and the journal keeps everything. Options already on the kernel
-# command line, with any value, stay as they are. From the next boot.
-quiet_opts=(quiet loglevel=3 systemd.show_status=auto rd.udev.log_level=3 vt.global_cursor_default=0)
+# No kernel or systemd messages on screen during boot: the splash until the disk
+# password field or the login screen. systemd's status lines still show when a unit
+# fails or startup stalls, and the journal keeps everything. The console's Nord colours
+# (console/vtrgb) go on the command line too, so the text console has them from the
+# first line, the disk password prompt included when Plymouth isn't there. Options
+# already on the kernel command line, with any value, stay as they are. From the next boot.
+mapfile -t vtrgb <console/vtrgb
+quiet_opts=(quiet splash loglevel=3 systemd.show_status=auto rd.udev.log_level=3 vt.global_cursor_default=0
+  "vt.default_red=${vtrgb[0]}" "vt.default_grn=${vtrgb[1]}" "vt.default_blu=${vtrgb[2]}")
 # add_quiet_opts <file> <regex for the command line's lines>: appends the missing
 # options to those lines (inside the closing quote, if there is one)
 add_quiet_opts() {
@@ -766,7 +798,11 @@ if [[ -f /etc/default/limine ]]; then
   # Limine with limine-mkinitcpio-hook (Snapshots above): the entries come from here
   limine_before=$(cat /etc/default/limine)
   add_quiet_opts /etc/default/limine '^KERNEL_CMDLINE\[default\]='
-  [[ $(cat /etc/default/limine) == "$limine_before" ]] || sudo limine-update
+  # limine-update rebuilds the initramfs too
+  if [[ $(cat /etc/default/limine) != "$limine_before" || $initramfs_stale == yes ]]; then
+    sudo limine-update
+    initramfs_stale=no
+  fi
 elif [[ -n $esp ]] && sudo test -d "$esp/loader/entries"; then
   # systemd-boot
   while IFS= read -r entry; do
@@ -780,6 +816,7 @@ elif [[ -n $esp ]] && pacman -Q limine &>/dev/null; then
 else
   warn "Unknown bootloader: add ${quiet_opts[*]} to the kernel command line by hand"
 fi
+[[ $initramfs_stale == no ]] || sudo mkinitcpio -P
 
 step 'Login screen (greetd)'
 # Login: greetd on tty1. With the root filesystem on LUKS, the disk password at boot

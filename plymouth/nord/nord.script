@@ -1,0 +1,101 @@
+# Nord boot splash, in the greeter's style (greeter/shell.qml): the Arch logo on Nord's
+# background and, when the encrypt hook asks for the disk password, a pill-shaped field
+# with one dot per character. The images are drawn for a 2160-pixel-high screen (4K)
+# and scaled to the real one.
+
+Window.SetBackgroundTopColor(0.180, 0.204, 0.251);    # #2e3440
+Window.SetBackgroundBottomColor(0.180, 0.204, 0.251);
+
+scale = Window.GetHeight() / 2160;
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+fun load(name) {
+  image = Image(name);
+  return image.Scale(Math.Int(image.GetWidth() * global.scale), Math.Int(image.GetHeight() * global.scale));
+}
+
+fun text(str, size) {
+  # #7b88a1, the greeter's dim text
+  return Image.Text(str, 0.482, 0.533, 0.631, 1, "JetBrainsMono Nerd Font " + Math.Int(size * global.scale));
+}
+
+# ── Logo ─────────────────────────────────────────────────────────────────────
+logo.image = load("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - 80 * scale - logo.image.GetHeight() / 2, 1);
+
+# ── Password field ───────────────────────────────────────────────────────────
+entry.idle = load("entry.png");
+entry.active = load("entry-active.png");
+entry.sprite = Sprite(entry.idle);
+entry.x = cx - entry.idle.GetWidth() / 2;
+entry.y = cy + 160 * scale;
+entry.sprite.SetPosition(entry.x, entry.y, 2);
+
+hint.image = text("Disk password", 28);
+hint.sprite = Sprite(hint.image);
+hint.sprite.SetPosition(cx - hint.image.GetWidth() / 2, entry.y + entry.idle.GetHeight() + 40 * scale, 2);
+
+bullet.image = load("bullet.png");
+bullet.step = 36 * scale;
+# As many dots as fit inside the pill's rounded ends; a longer password stops adding dots
+bullet.max = Math.Int((entry.idle.GetWidth() - entry.idle.GetHeight()) / bullet.step);
+# bullets[i]: the dot sprites, made as the password grows
+
+fun show_field(opacity) {
+  global.entry.sprite.SetOpacity(opacity);
+  global.hint.sprite.SetOpacity(opacity);
+  if (opacity == 0) {
+    for (i = 0; global.bullets[i]; i++)
+      global.bullets[i].SetOpacity(0);
+  }
+}
+
+show_field(0);
+
+fun password_callback(prompt, count) {
+  show_field(1);
+  if (count > 0)
+    global.entry.sprite.SetImage(global.entry.active);
+  else
+    global.entry.sprite.SetImage(global.entry.idle);
+
+  shown = Math.Min(count, global.bullet.max);
+  row = shown * global.bullet.step;
+  x = global.cx - row / 2 + (global.bullet.step - global.bullet.image.GetWidth()) / 2;
+  y = global.entry.y + (global.entry.idle.GetHeight() - global.bullet.image.GetHeight()) / 2;
+  for (i = 0; i < shown || global.bullets[i]; i++) {
+    if (!global.bullets[i])
+      global.bullets[i] = Sprite(global.bullet.image);
+    global.bullets[i].SetPosition(x + i * global.bullet.step, y, 3);
+    if (i < shown)
+      global.bullets[i].SetOpacity(1);
+    else
+      global.bullets[i].SetOpacity(0);
+  }
+}
+
+fun normal_callback() {
+  show_field(0);
+}
+
+Plymouth.SetDisplayPasswordFunction(password_callback);
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+# ── Messages (plymouth display-message), at the bottom ───────────────────────
+message.sprite = Sprite();
+
+fun message_callback(str) {
+  image = text(str, 24);
+  global.message.sprite.SetImage(image);
+  global.message.sprite.SetPosition(global.cx - image.GetWidth() / 2, Window.GetY() + Window.GetHeight() - 160 * global.scale, 2);
+  global.message.sprite.SetOpacity(1);
+}
+
+fun hide_message_callback(str) {
+  global.message.sprite.SetOpacity(0);
+}
+
+Plymouth.SetDisplayMessageFunction(message_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);
