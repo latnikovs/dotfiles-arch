@@ -369,6 +369,14 @@ if ! gpg --list-keys "$gtypist_key" &>/dev/null; then
   curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/keys/pgp/$gtypist_key.asc?h=gtypist" | gpg --import
 fi
 yay -S --needed --noconfirm gtypist
+# MediaTek MT7927 Wi-Fi 7 card (PCI 14c3:7927): its Bluetooth firmware isn't in
+# linux-firmware (only the Wi-Fi blobs are), so the AUR package extracts it from the
+# ASUS Windows driver. Drop it once linux-firmware-mediatek ships
+# mediatek/mt7927/BT_RAM_CODE_MT6639_2_1_hdr.bin, or pacman stops on a file conflict.
+if grep -qsx 'PCI_ID=14C3:7927' /sys/bus/pci/devices/*/uevent; then
+  step 'MT7927 Bluetooth firmware (AUR)'
+  yay -S --needed --noconfirm mt7927-bt-firmware
+fi
 
 step 'Claude Code'
 # Claude Code: Anthropic's native installer, which keeps it updated itself
