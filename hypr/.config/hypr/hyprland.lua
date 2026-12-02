@@ -557,9 +557,10 @@ bind(mainMod .. " + CTRL + N",      "Notification history", hl.dsp.exec_cmd(noti
 -- Keep the screen awake (quickshell holds the inhibitor), Omarchy's key for its idle toggle
 bind(mainMod .. " + CTRL + I", "Toggle caffeine (no idle lock)", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine"))
 
--- Bar dropdowns (quickshell): calendar, audio, Wi-Fi and Bluetooth on Omarchy's keys; weather is the dropdown here, not Omarchy's notification
+-- Bar dropdowns (quickshell): audio, Wi-Fi and Bluetooth on Omarchy's keys; the calendar on SUPER + CTRL + D,
+-- not Omarchy's CTRL + ALT + D; weather is the dropdown here, not Omarchy's notification
 local bar = "quickshell ipc call bar "
-bind(mainMod .. " + CTRL + ALT + D", "Calendar", hl.dsp.exec_cmd(bar .. "toggleCalendar"))
+bind(mainMod .. " + CTRL + D",       "Calendar", hl.dsp.exec_cmd(bar .. "toggleCalendar"))
 bind(mainMod .. " + CTRL + ALT + W", "Weather", hl.dsp.exec_cmd(bar .. "toggleWeather"))
 bind(mainMod .. " + CTRL + A",       "Audio", hl.dsp.exec_cmd(bar .. "toggleAudio"))
 bind(mainMod .. " + CTRL + W",       "Network", hl.dsp.exec_cmd(bar .. "toggleNetwork"))
