@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: updates list   pending package updates, "name old -> new" per line, AUR ones last
 #        updates run    install them (yay -Syu, one password, one confirmation), offer to merge .pacnew files,
+#                       show which of them fix known vulnerabilities and which remain (arch-audit),
 #                       upgrade mise's dev tools and the Neovim plugins (offering to commit lazy-lock.json),
 #                       run the health check (scripts/healthcheck) and offer a Claude review of the update
 #                       (scripts/update-review), then refresh the bar's update icon; the window stays
@@ -72,6 +73,17 @@ case ${1:-} in
         else
             printf '   %s\n' "$d$count package$( (( count == 1 )) || echo s) to update$( (( aur == 0 )) || echo ", $aur from the AUR")$r"
         fi
+        # Known vulnerabilities (arch-audit, Arch's security tracker): "name|severity" lines. Read
+        # against checkupdates' copy of the databases, which `list` just synced, so -u (fixed in the
+        # repos) counts what this update brings before the system's own databases have it.
+        # Empty when arch-audit is missing or offline.
+        audit() { command -v arch-audit >/dev/null && arch-audit -C never -f '%n|%s' "$@" 2>/dev/null || true; }
+        audit_db=${CHECKUPDATES_DB:-${TMPDIR:-/tmp}/checkup-db-$UID/}
+        audit_fixes=$( [[ -d $audit_db/sync ]] && audit -b "$audit_db" -u )
+        if [[ -n $audit_fixes ]]; then
+            n=$(grep -c . <<<"$audit_fixes")
+            printf '   %s\n' "$n of them fix known vulnerabilities: $(sed 's/|\(.*\) risk$/ (\1)/' <<<"$audit_fixes" | paste -sd, - | sed 's/,/, /g')"
+        fi
         printf '   %s\n\n' "${d}Then mise's dev tools, Neovim plugins, a health check, and Claude's review if you want it.$r"
         # The password, once, for pacman; yay's --sudoloop keeps it fresh from here on
         # sudo gives up after 5 minutes without an answer (passwd_timeout) or 3 wrong passwords,
@@ -110,6 +122,28 @@ case ${1:-} in
             if [[ $answer == [yY] ]]; then pacdiff --sudo || true; fi
         fi
         quickshell ipc call updates refresh >/dev/null 2>&1 || true
+
+        # Vulnerabilities left: fixed in the repos but not installed (yay failed or skipped them),
+        # then known ones without a fix yet, High and Critical by name
+        audit_left=
+        audit_open=
+        if command -v arch-audit >/dev/null; then
+            heading "Security (arch-audit)"
+            audit_all=$(audit)
+            audit_left=$(audit -u)
+            audit_open=$(grep -vxFf <(printf '%s\n' "$audit_left") <<<"$audit_all" | grep . || true)
+            if [[ -n $audit_left ]]; then
+                printf '   %s\n' "${b}Fixed in the repos but not installed:$r $(cut -d'|' -f1 <<<"$audit_left" | paste -sd' ' -)"
+            fi
+            if [[ -z $audit_all ]]; then
+                printf '   %s\n' "No known vulnerabilities (or the tracker couldn't be reached)."
+            elif [[ -n $audit_open ]]; then
+                n=$(grep -c . <<<"$audit_open")
+                severe=$(grep -E '\|(High|Critical) risk$' <<<"$audit_open" | cut -d'|' -f1 | paste -sd' ' - || true)
+                printf '   %s\n' "$n package$( (( n == 1 )) || echo s) with known issues and no fix released yet${severe:+; High or Critical: $severe}"
+                printf '   %s\n' "${d}Details: arch-audit (the tracker lags; many entries stay open long after a fix)$r"
+            fi
+        fi
 
         # Dev tools: mise upgrades each tool within what config.toml asks for (node = "lts"
         # stays on LTS). Changes are logged as "upgraded mise:<tool> (old -> new)".
@@ -226,6 +260,12 @@ case ${1:-} in
         n=$(grep -c . <<<"$nvim_changed" || true)
         (( n == 0 )) || counts+="${counts:+ $sep }$n Neovim plugin$( (( n == 1 )) || echo s)"
         printf '   %s\n' "$counts"
+        if [[ -n $audit_fixes || -n $audit_left || -n $audit_open ]]; then
+            fixed=$(grep -vxFf <(printf '%s\n' "$audit_left") <<<"$audit_fixes" | grep -c . || true)
+            left=$(grep -c . <<<"$audit_left" || true)
+            open=$(grep -c . <<<"$audit_open" || true)
+            printf '   %s\n' "Security: $fixed fix$( (( fixed == 1 )) || echo es) in this update$( (( left == 0 )) || echo " $sep $left not installed") $sep $open open, no fix yet"
+        fi
         $yay_ok || printf '   %s\n' "yay failed: not everything was updated (see above)"
         report=$state/healthcheck.log
         printf '   Health check: %s\n' "$(tail -n1 "$report")"

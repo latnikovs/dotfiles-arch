@@ -20,6 +20,8 @@ less
 man-db
 # System summary in the terminal
 fastfetch
+# Process viewer
+htop
 # fsck for the FAT boot partition (systemd checks /boot with it at boot)
 dosfstools
 git-delta
@@ -155,6 +157,9 @@ zram-generator
 pacman-contrib
 # checkrebuild: AUR packages built against libraries an update changed (scripts/healthcheck)
 rebuild-detector
+# Known vulnerabilities in installed packages, from Arch's security tracker (scripts/updates
+# shows them before and after an update)
+arch-audit
 # Keeps the running kernel's modules after a kernel update until the reboot, so USB
 # sticks, new devices and the like still work (install.sh enables its cleanup)
 kernel-modules-hook
