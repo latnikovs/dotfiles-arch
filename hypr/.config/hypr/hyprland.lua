@@ -518,7 +518,7 @@ end)
 
 bind(mainMod .. " + T", "Toggle window floating", hl.dsp.window.float({ action = "toggle" }))
 bind(mainMod .. " + SPACE", "App launcher", hl.dsp.exec_cmd(menu))
-bind(mainMod .. " + ALT + SPACE", "Menu (commands, as Omarchy's)", hl.dsp.exec_cmd("~/.config/hypr/scripts/menu"))
+bind(mainMod .. " + CTRL + SPACE", "Menu (commands, as Omarchy's)", hl.dsp.exec_cmd("~/.config/hypr/scripts/menu"))
 bind(mainMod .. " + F", "Fullscreen", hl.dsp.window.fullscreen())
 bind(mainMod .. " + CTRL + F", "Tiled fullscreen (app fullscreen, window stays in its tile)", function()
     local window = hl.get_active_window()
@@ -526,7 +526,7 @@ bind(mainMod .. " + CTRL + F", "Tiled fullscreen (app fullscreen, window stays i
     hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = window.fullscreen_client == 2 and 0 or 2 }))
 end)
 bind(mainMod .. " + ALT + F", "Full width (maximize, bar stays)", hl.dsp.window.fullscreen({ mode = "maximized" }))
-bind(mainMod .. " + CTRL + SPACE", "Next wallpaper", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper next"))
+bind(mainMod .. " + ALT + SPACE", "Next wallpaper", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper next"))
 bind(mainMod .. " + SHIFT + SPACE", "Next keyboard layout", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 
 -- Screenshots; SUPER + CTRL variants for keyboards without a Print key (e.g. Mac)

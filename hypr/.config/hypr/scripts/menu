@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: menu [apps|webapps|learn|capture|toggle|remind|panels|update|snapshots|system]
-#   the desktop's commands in nested fuzzel menus (SUPER + ALT + SPACE), after Omarchy's
+#   the desktop's commands in nested fuzzel menus (SUPER + CTRL + SPACE), after Omarchy's
 #   omarchy-menu; Esc in a submenu goes back to the main one
 set -euo pipefail
 
