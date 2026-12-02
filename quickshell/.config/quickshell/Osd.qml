@@ -1,4 +1,4 @@
-// On-screen display, after Omarchy's (swayosd): a small card near the bottom of the focused
+// On-screen display: a small card near the bottom of the focused
 // monitor whenever the output volume or mute changes (keys, the bar, any app), the microphone
 // is muted or unmuted, or the brightness keys report a new level through
 // `quickshell ipc call osd brightness <percent>`. Click-through; gone after 1.5 s.

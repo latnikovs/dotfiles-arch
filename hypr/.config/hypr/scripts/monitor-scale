@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: monitor-scale [cycle|SCALE] [MONITOR]
-#   A monitor's scale (the focused one by default), after Omarchy's omarchy-hyprland-monitor-scaling:
+#   A monitor's scale (the focused one by default):
 #   no argument prints it, cycle steps through 1 → 1.25 → 1.5 → 2 and back to 1, SCALE (1–4) sets it.
 #   Changed live, and remembered in ~/.local/state/hypr/monitor-scales, which hyprland.lua applies
 #   after local.lua, so a config reload or a new session keeps it; back at 1 the line is dropped.

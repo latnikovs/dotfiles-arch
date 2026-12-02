@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: files [cwd]   open Nautilus; with cwd, in the focused terminal's directory (as Omarchy)
+# Usage: files [cwd]   open Nautilus; with cwd, in the focused terminal's directory
 set -euo pipefail
 
 # Directory of the focused terminal, or $HOME. kitty forks the shell (or whatever it

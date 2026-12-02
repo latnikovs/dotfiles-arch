@@ -466,7 +466,7 @@ PanelWindow {
         }
     }
 
-    // ---- Calendar, dropping down from the clock (after Omarchy's): today, the year's
+    // ---- Calendar, dropping down from the clock: today, the year's
     //      progress, and a month grid with ISO week numbers. Weeks start on Monday.
 
     property bool calendarOpen: false
@@ -705,7 +705,7 @@ PanelWindow {
     property var forecast: []
     property bool weatherOpen: false
 
-    // wttr.in weather codes to Nerd Font glyphs, same mapping as Omarchy
+    // wttr.in weather codes to Nerd Font glyphs
     function weatherIcon(code, night) {
         switch (code) {
         case 113: return night ? "" : "";
@@ -960,7 +960,7 @@ PanelWindow {
         implicitWidth: Math.max(480, weatherColumn.implicitWidth + 40)
         implicitHeight: weatherColumn.implicitHeight + 46
 
-        // Centered on the bar, like Omarchy
+        // Centered on the bar
         anchor {
             window: bar
             rect.x: Math.round((bar.width - weatherPanel.implicitWidth) / 2)

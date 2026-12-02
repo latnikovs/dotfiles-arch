@@ -1,4 +1,4 @@
-// Display page of the control center, after Omarchy's dropdown: this bar's monitor, its mode when the
+// Display page of the control center: this bar's monitor, its mode when the
 // machine has presets (~/.config/hypr/display-modes, scripts/monitor-mode), its scale
 // (scripts/monitor-scale, which SUPER + CTRL + / cycles) and brightness (scripts/brightness).
 import QtQuick

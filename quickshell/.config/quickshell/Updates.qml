@@ -1,6 +1,6 @@
 // Pending package updates for the bar, from hypr/scripts/updates (official packages via
-// checkupdates, AUR ones via yay). Checked a minute after login and then every 6 hours,
-// as in Omarchy; `quickshell ipc call updates refresh` checks at once, which
+// checkupdates, AUR ones via yay). Checked a minute after login and then every 6 hours;
+// `quickshell ipc call updates refresh` checks at once, which
 // `updates run` does after updating.
 //
 // Also what runs for an update in the background, for the bar's spinner: the health check

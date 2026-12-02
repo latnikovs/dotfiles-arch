@@ -1,8 +1,7 @@
 # dotfiles-arch
 
 My Arch Linux desktop: Hyprland (configured in Lua) with a Quickshell bar, Nord
-light and dark themes, zsh, tmux and Neovim. Modelled on
-[Omarchy](https://github.com/omacom/omarchy).
+light and dark themes, zsh, tmux and Neovim.
 
 Each top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/)
 package that mirrors `$HOME`; `install.sh` installs the packages in
@@ -43,7 +42,7 @@ is erased. Then install by hand with `archinstall`, making the same choices:
   each boot is automatic, since the disk password already identified you.
 - **Filesystem: Btrfs**, with archinstall's default subvolumes and
   compression. `install.sh` then sets up snapshots of `/` (not `/home`)
-  before and after every package update, as Omarchy does.
+  before and after every package update.
 - **Bootloader: Limine.** Each snapshot then gets a boot menu entry, so an
   update that breaks the system can be undone: boot the snapshot from the
   menu, then click the notification to restore it (or *Menu › Snapshots ›
@@ -130,7 +129,7 @@ the setup printed (`syncthing cli show system` shows them again):
 # on Linux
 ~/dotfiles/syncthing/setup pair dmbp <Mac's device ID>
 # on the Mac
-curl -fsSL https://raw.githubusercontent.com/latnikovs/dotfiles-arch/main/syncthing/setup | bash -s -- pair archvm <its ID>
+curl -fsSL https://raw.githubusercontent.com/latnikovs/dotfiles-arch/main/syncthing/setup | bash -s -- pair base <its ID>
 ```
 
 The first sync merges the folders: files only one side has are copied to the
@@ -146,13 +145,16 @@ other, and files both have but with different contents keep both versions (one a
   `sudo systemctl disable greetd`, then reboot. Logs are in
   `journalctl -b -u greetd`.
 - **No network:** `nmtui`.
+- **Boot splash or disk password screen broken:** in the Limine menu press `e`,
+  delete `splash` from the command line and boot with F10; the password is
+  then asked on the console.
 
 ## Using it
 
 - **SUPER+/** lists every keybinding.
 - SUPER+RETURN opens a terminal, SUPER+SPACE the app launcher and SUPER+ESC
   the system menu (lock, suspend, log out, restart, shut down).
-- SUPER+ALT+SPACE opens the menu, as in Omarchy: apps, web apps,
+- SUPER+CTRL+SPACE opens the menu: apps, web apps,
   screenshots and screen recordings, toggles (caffeine, do not disturb, night
   light, light/dark), reminders, the bar's panels, updates, snapshots and the
   system menu. Esc in a submenu goes back.
@@ -162,9 +164,11 @@ other, and files both have but with different contents keep both versions (one a
   failed services, crashes, programs that no longer start, AUR packages to
   rebuild) and offers a Claude review of the update: the release notes of
   what changed, checked against these dotfiles. The check runs again a minute
-  after every login and sends a notification only if something is wrong.
+  after every login and sends a notification only if something is wrong. The
+  update window also says which updates fix known vulnerabilities, and which
+  known ones have no fix yet (`arch-audit`).
 - *Menu › Web apps* adds a site to the app launcher as an app of its own (a
-  Brave app window with the site's icon), as Omarchy does.
+  Brave app window with the site's icon).
 - SUPER+SHIFT+R (or CTRL+Print) records a screen region into
   `~/Videos/Screencasts`; the bar shows a red dot until you press it again
   or click the dot. *Menu › Capture* also records with sound, or a whole monitor.
@@ -183,8 +187,9 @@ other, and files both have but with different contents keep both versions (one a
 | `quickshell/` | Bar, notifications, dropdown panels, polkit prompt |
 | `greeter/` | Login screen: greetd runs a separate Hyprland with a Quickshell greeter (installed to `/etc/greetd`) |
 | `console/` | Nord colours for the Linux console |
+| `plymouth/` | The boot splash and disk password screen (Nord), installed to `/usr/share/plymouth/themes` by `install.sh` |
 | `limine/` | The Limine boot menu's look (Nord), put on the boot partition by `install.sh` when Limine is the bootloader |
-| `machines/` | Per-machine overrides: `./install.sh <name>` installs `machines/<name>.lua` as `~/.config/hypr/local.lua`, plus `<name>.mise.toml` and `<name>.greeter.lua` if they exist |
+| `machines/` | Per-machine overrides: `./install.sh <name>` installs `machines/<name>.lua` as `~/.config/hypr/local.lua`, plus the other `<name>.*` files that exist (listed at the top of `install.sh`) |
 | `browser-policies/`, `keepassxc/` | Copied into place by `install.sh` rather than stowed |
 | `syncthing/` | `setup`: Syncthing over Tailscale only, pairing (run, not stowed) |
 | `archinstall/` | `install`: installs Arch itself from the ISO, unattended, before `install.sh` (run, not stowed) |
@@ -202,3 +207,7 @@ only on syntax errors; its other warnings are mostly noise about Quickshell's
 types), `hyprland --verify-config` on both Hyprland configs, `luac -p` on all
 Lua and stylua on the Neovim config, `zsh -n` on the zsh config, and `jq` on
 the JSON files. Each runs alone too, e.g. `make shellcheck`.
+
+## Credits
+
+Many ideas, and some code, come from [Omarchy](https://github.com/omacom/omarchy) (MIT).

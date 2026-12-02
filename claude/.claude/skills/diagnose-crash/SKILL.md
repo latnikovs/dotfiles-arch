@@ -10,7 +10,7 @@ description: >
 
 # Diagnosing a Crash
 
-Adapted from Omarchy's diagnose-crash skill. Work from evidence. The goal is an
+Work from evidence. The goal is an
 honest account of what happened, not a plausible-sounding story.
 
 This machine runs Arch Linux with Hyprland and a Quickshell bar, configured from

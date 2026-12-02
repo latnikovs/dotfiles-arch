@@ -1,5 +1,5 @@
 // A clickable widget on the bar: a soft highlight and a small lift on hover, a dip while
-// pressed (as in Omarchy), and a pop or a wiggle when what it shows grows (`watch`)
+// pressed, and a pop or a wiggle when what it shows grows (`watch`)
 import QtQuick
 
 MouseArea {

@@ -1,5 +1,5 @@
 // Programs of this user's that crashed (dumped core), for the bar icon in place of notifications
-// (as Omarchy's crash watcher, but kept until dealt with). Follows systemd-coredump's journal
+// (kept until dealt with). Follows systemd-coredump's journal
 // entries; ~/.local/state/crashes.json only holds what was cleared (all up to a time, or one
 // program up to its last crash), so crashes from before a reboot, or of the shell itself,
 // show up once it's back. hypr/scripts/crash-diagnose hands one to Claude.

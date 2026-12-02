@@ -3,7 +3,7 @@
 #                                        fuzzel for what's missing)
 #        webapp remove [name]            take one out again (picked with fuzzel without a name)
 #        webapp list                     the installed ones, "name<TAB>url"
-# Web apps, after Omarchy's omarchy-webapp-install: a launcher entry that opens the site in a
+# Web apps: a launcher entry that opens the site in a
 # Brave app window (no tabs or address bar), like Teams on SUPER + Y, in the Work profile, where
 # its links open too (the default browser). The icon is the site's own (its touch icon or favicon,
 # fetched from the site itself, no third-party icon service). Entries are this machine's only:

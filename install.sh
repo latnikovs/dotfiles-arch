@@ -339,7 +339,7 @@ fi
 mise install
 
 section apps Apps
-# yay, for what only the AUR has, as in Omarchy; built by hand the first time
+# yay, for what only the AUR has; built by hand the first time
 if ! command -v yay >/dev/null; then
   step 'yay (AUR helper)'
   yay_build=$(mktemp -d)
@@ -357,9 +357,9 @@ yay -S --needed --noconfirm brave-origin-bin
 # Google Chrome, for Claude in Chrome (its extension comes from the policies below);
 # Google's own build for both x86_64 and aarch64
 yay -S --needed --noconfirm google-chrome
-# cliamp: Winamp-style terminal music player (SUPER + SHIFT + M), as in Omarchy
+# cliamp: Winamp-style terminal music player (SUPER + SHIFT + M)
 yay -S --needed --noconfirm cliamp-bin
-# Disktree: treemap of what fills a disk, to mark and trash it (glib2's gio trash), as in Omarchy
+# Disktree: treemap of what fills a disk, to mark and trash it (glib2's gio trash)
 yay -S --needed --noconfirm disktree-bin
 # gtypist: GNU Typist, touch-typing lessons in the terminal. Its tarball is signed and
 # the keyservers yay asks return the key without user IDs, so import the copy the AUR
@@ -426,7 +426,7 @@ sudo systemctl enable --now bluetooth.service
 step 'Printing (CUPS)'
 # Printing: CUPS, started when something prints. Network printers are found over mDNS by
 # Avahi, and modern ones print without drivers (IPP Everywhere, AirPrint); Print Settings
-# in the app launcher adds the rest. No cups-browsed, unlike Omarchy: print dialogs list
+# in the app launcher adds the rest. No cups-browsed: print dialogs list
 # network printers through CUPS without it, and it was the way in for remote attacks
 # (CVE-2024-47176).
 # Avahi only looks: it doesn't announce this machine or its services on the network
@@ -621,12 +621,12 @@ CONF
   sudo systemctl enable reflector.timer
   sudo systemctl start reflector.service
 fi
-# kernel-modules-hook, as in Omarchy: a kernel update keeps the running kernel's modules,
+# kernel-modules-hook: a kernel update keeps the running kernel's modules,
 # and this removes them at the next boot. Arch Linux ARM kernels (the VM) don't install
 # vmlinuz where its pacman hook looks, so there it does nothing.
 sudo systemctl enable linux-modules-cleanup.service
 
-# Snapshots, as in Omarchy: with / on Btrfs, snapper snapshots it before and after
+# Snapshots: with / on Btrfs, snapper snapshots it before and after
 # every pacman transaction (snap-pac), so an update that breaks the system can be
 # undone. /home isn't snapshotted: rolling it back would lose your work.
 step 'Snapshots (snapper)'
@@ -821,7 +821,7 @@ fi
 step 'Login screen (greetd)'
 # Login: greetd on tty1. With the root filesystem on LUKS, the disk password at boot
 # already proved who is there, so the first session of each boot starts without a
-# login, as in Omarchy. After a logout, and on unencrypted machines, the login
+# login. After a logout, and on unencrypted machines, the login
 # screen (greeter/) asks: a Hyprland of its own running a Quickshell greeter, with
 # tuigreet on the console if that fails. The session runs through a zsh login
 # shell, so Hyprland gets .zprofile (mise shims, the SSH agent) just as it does
@@ -894,7 +894,7 @@ echo "FONT=$console_font" | sudo tee -a /etc/vconsole.conf >/dev/null
 
 step 'Keyring and SSH agent'
 # Keyring: the default one, where apps keep their secrets (Brave's storage key, the
-# git and gh tokens), has no password, as in Omarchy: the auto-login has none to unlock
+# git and gh tokens), has no password: the auto-login has none to unlock
 # it with, so it would ask every boot. It sits on the LUKS disk, and an unlocked keyring
 # is open to every app of the user anyway. Made only before any app has made one; an
 # existing keyring gets an empty password through its change-password dialog.

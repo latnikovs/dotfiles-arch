@@ -4,7 +4,7 @@
 #   output    the focused monitor
 #   audio     record what plays and the microphone too, mixed into one track
 #   stop      stop the recording (as does running it again with anything)
-# Screen recording with gpu-screen-recorder, after Omarchy's: the GPU's video encoder where
+# Screen recording with gpu-screen-recorder: the GPU's video encoder where
 # it has one (VA-API on AMD), the CPU otherwise. Saves to ~/Videos/Screencasts; the bar shows
 # a red dot while it records (click it to stop), and a notification opens the video in mpv.
 set -euo pipefail

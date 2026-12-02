@@ -1,6 +1,5 @@
 // Polkit authentication agent: the password prompt for actions that need admin
 // rights (mounting disks in Nautilus, system-wide NetworkManager connections, pkexec).
-// After Omarchy's Quickshell agent, without its fingerprint mode.
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit

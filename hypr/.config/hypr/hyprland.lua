@@ -139,7 +139,7 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
--- Native Wayland first, X11 as the fallback, as in Omarchy. Qt takes its fonts,
+-- Native Wayland first, X11 as the fallback. Qt takes its fonts,
 -- dark mode and file dialogs from GTK. KeePassXC is Qt 5 and needs qt5-wayland
 -- for this; under XWayland force_zero_scaling below would draw it at 1x.
 hl.env("GDK_BACKEND", "wayland,x11,*")
@@ -149,7 +149,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("OZONE_PLATFORM", "wayland")
 
 -- XWayland apps draw at 1x instead of being stretched (blurry) on scaled
--- monitors. Omarchy also sets GDK_SCALE=2 for them; left out until the
+-- monitors. GDK_SCALE=2 would scale GTK ones up; left out until the
 -- desktop's monitor scale is known.
 hl.config({
     xwayland = {
@@ -231,7 +231,7 @@ hl.config({
     },
 })
 
--- Curves and animations as in Omarchy, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
+-- Curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}    } })
 hl.curve("linear",         { type = "bezier", points = { {0, 0},       {1, 1}       } })
@@ -408,7 +408,7 @@ bind(mainMod .. " + G", "Coding agents (tmux)", function()
 end)
 bind(mainMod .. " + B", "Browser", hl.dsp.exec_cmd(browser))
 bind(mainMod .. " + SHIFT + B", "Google Chrome", hl.dsp.exec_cmd("google-chrome-stable"))
--- File manager (Nautilus). Omarchy's keys swapped: the plain one opens in the focused
+-- File manager (Nautilus): the plain key opens in the focused
 -- terminal's directory (home for any other window), the Alt one always opens home.
 bind(mainMod .. " + SHIFT + F",       "File manager (cwd)", hl.dsp.exec_cmd(fileManager .. " cwd"))
 bind(mainMod .. " + ALT + SHIFT + F", "File manager", hl.dsp.exec_cmd(fileManager))
@@ -506,7 +506,7 @@ bind(mainMod .. " + Y", "Toggle Teams (in call mode: focus it / go back)", funct
 bind(mainMod .. " + SHIFT + Y", "Teams call mode (pinned, top right)", toggleTeamsCall)
 bind(mainMod .. " + U", "Toggle WhatsApp", toggleSpecial("whatsapp", "fade", "fade"))
 
--- ChatGPT (SUPER + SHIFT + A, Omarchy's key): one window; pressed again it jumps to it
+-- ChatGPT (SUPER + SHIFT + A): one window; pressed again it jumps to it
 local chatgptWindow = "class:^brave-chatgpt\\.com__.*$"
 bind(mainMod .. " + SHIFT + A", "ChatGPT", function()
     if hl.get_window(chatgptWindow) then
@@ -518,7 +518,7 @@ end)
 
 bind(mainMod .. " + T", "Toggle window floating", hl.dsp.window.float({ action = "toggle" }))
 bind(mainMod .. " + SPACE", "App launcher", hl.dsp.exec_cmd(menu))
-bind(mainMod .. " + CTRL + SPACE", "Menu (commands, as Omarchy's)", hl.dsp.exec_cmd("~/.config/hypr/scripts/menu"))
+bind(mainMod .. " + CTRL + SPACE", "Menu (commands)", hl.dsp.exec_cmd("~/.config/hypr/scripts/menu"))
 bind(mainMod .. " + F", "Fullscreen", hl.dsp.window.fullscreen())
 bind(mainMod .. " + CTRL + F", "Tiled fullscreen (app fullscreen, window stays in its tile)", function()
     local window = hl.get_active_window()
@@ -546,7 +546,7 @@ local screenrecord = "~/.config/hypr/scripts/screenrecord"
 bind("CTRL + Print",                 "Record screen region / stop", hl.dsp.exec_cmd(screenrecord .. " region"))
 bind(mainMod .. " + SHIFT + R",      "Record screen region / stop", hl.dsp.exec_cmd(screenrecord .. " region"))
 
--- Notifications (quickshell), same keys as Omarchy; dismiss all clears the history while it is open
+-- Notifications (quickshell); dismiss all clears the history while it is open
 local notifications = "quickshell ipc call notifications "
 bind(mainMod .. " + comma",         "Dismiss notification", hl.dsp.exec_cmd(notifications .. "dismissOne"))
 bind(mainMod .. " + SHIFT + comma", "Dismiss all notifications", hl.dsp.exec_cmd(notifications .. "dismissAll"))
@@ -554,11 +554,10 @@ bind(mainMod .. " + ALT + comma",   "Open last notification", hl.dsp.exec_cmd(no
 bind(mainMod .. " + CTRL + comma",  "Toggle do not disturb", hl.dsp.exec_cmd("~/.config/hypr/scripts/notifications-dnd"))
 bind(mainMod .. " + CTRL + N",      "Notification history", hl.dsp.exec_cmd(notifications .. "toggleHistory"))
 
--- Keep the screen awake (quickshell holds the inhibitor), Omarchy's key for its idle toggle
+-- Keep the screen awake (quickshell holds the inhibitor)
 bind(mainMod .. " + CTRL + I", "Toggle caffeine (no idle lock)", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine"))
 
--- Bar dropdowns (quickshell): audio, Wi-Fi and Bluetooth on Omarchy's keys; the calendar on SUPER + CTRL + D,
--- not Omarchy's CTRL + ALT + D; weather is the dropdown here, not Omarchy's notification
+-- Bar dropdowns (quickshell): calendar, weather, audio, Wi-Fi, Bluetooth, Tailscale, control center
 local bar = "quickshell ipc call bar "
 bind(mainMod .. " + CTRL + D",       "Calendar", hl.dsp.exec_cmd(bar .. "toggleCalendar"))
 bind(mainMod .. " + CTRL + ALT + W", "Weather", hl.dsp.exec_cmd(bar .. "toggleWeather"))
@@ -568,7 +567,7 @@ bind(mainMod .. " + CTRL + B",       "Bluetooth", hl.dsp.exec_cmd(bar .. "toggle
 bind(mainMod .. " + CTRL + T",       "Tailscale", hl.dsp.exec_cmd(bar .. "toggleTailscale"))
 bind(mainMod .. " + CTRL + C",       "Control center", hl.dsp.exec_cmd(bar .. "toggleControlCenter"))
 
--- Reminders (scripts/remind, listed and fired by the bar), on Omarchy's keys
+-- Reminders (scripts/remind, listed and fired by the bar)
 bind(mainMod .. " + CTRL + R",       "New reminder", hl.dsp.exec_cmd("~/.config/hypr/scripts/remind"))
 bind(mainMod .. " + CTRL + ALT + R", "Reminders", hl.dsp.exec_cmd(bar .. "toggleReminders"))
 bind(mainMod .. " + CTRL + SHIFT + R", "Clear reminders", hl.dsp.exec_cmd("~/.config/hypr/scripts/remind clear"))
@@ -576,7 +575,7 @@ bind(mainMod .. " + CTRL + SHIFT + R", "Clear reminders", hl.dsp.exec_cmd("~/.co
 bind(mainMod .. " + P", "Toggle window pseudotiling", hl.dsp.window.pseudo())
 bind(mainMod .. " + backslash", "Toggle window split", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Pop a window out, as in Omarchy: floating, centred, pinned on every workspace, on top.
+-- Pop a window out: floating, centred, pinned on every workspace, on top.
 -- Pressed again on it, it goes back into its tile.
 bind(mainMod .. " + O", "Pop window out (float & pin) / back", function()
     local window = hl.get_active_window()
@@ -594,7 +593,7 @@ bind(mainMod .. " + O", "Pop window out (float & pin) / back", function()
     hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = target }))
 end)
 
--- Window looks, Omarchy's keys: this window opaque (kitty and the like are see-through),
+-- Window looks: this window opaque (kitty and the like are see-through),
 -- and gaps, border and rounding off for every window, for more room
 bind(mainMod .. " + BACKSPACE", "Toggle window transparency", function()
     local window = hl.get_active_window()
@@ -613,7 +612,7 @@ function toggleWindowGaps()
 end
 bind(mainMod .. " + SHIFT + BACKSPACE", "Toggle window gaps", toggleWindowGaps)
 
--- Resize the focused window from the keyboard, as in Omarchy: SUPER + - / = for width,
+-- Resize the focused window from the keyboard: SUPER + - / = for width,
 -- with SHIFT for height; ALT in small steps, CTRL in large ones. A tiled resize moves the
 -- split, which grows a window on the far side of it, so then the step is turned around:
 -- - always shrinks and = always grows.
@@ -679,7 +678,7 @@ for i = 1, 10 do
     bind(mainMod .. " + SHIFT + " .. key,     "Move window to workspace " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
--- Universal clipboard, as in Omarchy: SUPER (Cmd on the Mac) + C/V/X/A send the app's own
+-- Universal clipboard: SUPER (Cmd on the Mac) + C/V/X/A send the app's own
 -- shortcut, CTRL + SHIFT + C/V in terminals (tagged below) so CTRL + C still interrupts.
 -- Sent as separate down/up key states: send_shortcut can leave the key stuck repeating.
 local function sendShortcut(mods, key)
@@ -711,7 +710,7 @@ bind(mainMod .. " + X",        "Cut", sendShortcut("CTRL", "X"))
 bind(mainMod .. " + A",        "Select all", sendShortcut("CTRL", "A"))
 bind(mainMod .. " + CTRL + V", "Clipboard history", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard-history"))
 
--- Scratchpad: a drop-down console seeded with Claude Code (qconsole.lua), same keys as Omarchy
+-- Scratchpad: a drop-down console seeded with Claude Code (qconsole.lua)
 bind(mainMod .. " + S",             "Toggle scratchpad", toggleSpecial("scratchpad", "slide top", "slide bottom"))
 bind(mainMod .. " + ALT + S",       "Move window to scratchpad", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
 bind(mainMod .. " + grave",         "Toggle scratchpad", toggleSpecial("scratchpad", "slide top", "slide bottom"))
@@ -796,7 +795,7 @@ hl.layer_rule({
     animation    = "popin 94%",
 })
 
--- The bar (Quickshell) is see-through; blur the wallpaper behind it, frosted glass as in Omarchy
+-- The bar (Quickshell) is see-through; blur the wallpaper behind it, frosted glass
 hl.layer_rule({
     name  = "blur-bar",
     match = { namespace = "^bar$" },
@@ -812,7 +811,7 @@ hl.window_rule({
     tag   = "+terminal",
 })
 
--- Password manager floats and stays out of screen shares, as in Omarchy
+-- Password manager floats and stays out of screen shares
 hl.window_rule({
     name  = "float-keepassxc",
     match = { class = "^org\\.keepassxc\\.KeePassXC$" },
@@ -910,7 +909,7 @@ hl.window_rule({
     workspace = whatsapp .. " silent",
 })
 
--- Nautilus, as in Omarchy: the PDF viewer floats, as do the GTK portal's pickers
+-- Nautilus: the PDF viewer floats, as do the GTK portal's pickers
 -- and prompts whatever the asking app titled them, and Nautilus' own dialogs
 hl.window_rule({
     name  = "float-file-previews",

@@ -1,4 +1,4 @@
--- The scratchpad as a Quake console (ported from Omarchy's default/hypr/qconsole.lua):
+-- The scratchpad as a Quake console:
 -- a dimmed panel that drops down over the current workspace. SUPER + S toggles it;
 -- the first time it opens empty it starts Claude Code (scripts/agent) in ~/Work.
 

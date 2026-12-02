@@ -3,7 +3,7 @@
 #                         scratchpad), optionally with a first prompt (crash-diagnose)
 set -euo pipefail
 
-# Claude won't remember trust for $HOME, so sessions start in ~/Work (as in Omarchy)
+# Claude won't remember trust for $HOME, so sessions start in ~/Work
 mkdir -p "$HOME/Work"
 cd "$HOME/Work"
 

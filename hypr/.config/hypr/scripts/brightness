@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: brightness up|down [MONITOR]
-#   A monitor's brightness (the focused one by default), 5% at a time, shown on screen (Quickshell Osd.qml), after
-#   Omarchy's: a laptop panel through its backlight (brightnessctl), an external monitor through
+#   A monitor's brightness (the focused one by default), 5% at a time, shown on screen (Quickshell Osd.qml):
+#   a laptop panel through its backlight (brightnessctl), an external monitor through
 #   its own brightness setting over DDC/CI (ddcutil; DDC/CI must be on in the monitor's menu).
 set -euo pipefail
 

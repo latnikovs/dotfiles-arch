@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: system menu|lock|suspend|logout|reboot|shutdown   power actions, after Omarchy's omarchy-system-*
+# Usage: system menu|lock|suspend|logout|reboot|shutdown   power actions
 set -euo pipefail
 
 # Close every window and wait for the apps behind them to exit, so they shut down cleanly instead

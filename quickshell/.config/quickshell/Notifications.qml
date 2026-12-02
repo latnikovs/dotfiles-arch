@@ -96,7 +96,7 @@ Scope {
     property int hoveredId: -1
     property int tick: 0 // bumped by the countdown so bindings re-read `remaining`
 
-    // Cards slide down out from under the bar and back up when they go, as in Omarchy. Kept here
+    // Cards slide down out from under the bar and back up when they go. Kept here
     // by id for the same reason: `entered` cards don't slide in again when the Repeater rebuilds,
     // and `leaving` ones are sliding away before their notification is closed.
     property var entered: ({})

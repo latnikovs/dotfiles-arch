@@ -1,6 +1,6 @@
 // The card of a bar popup (dropdowns, calendar, weather, layouts, notification history).
-// It slides down out from under the bar when it opens and back up when it closes, as Omarchy's
-// panels do. The popup window stays mapped while the card slides away: bind its `visible` to `shown`.
+// It slides down out from under the bar when it opens and back up when it closes.
+// The popup window stays mapped while the card slides away: bind its `visible` to `shown`.
 import QtQuick
 
 Item {

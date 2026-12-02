@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: taildrop send FILE...   send files to a device on the tailnet (picked in fuzzel)
 #        taildrop receive        save incoming files to ~/Downloads and announce each one
-# Taildrop, after Omarchy's omarchy-tailscale-send/receive. hyprland.lua starts the
+# Taildrop. hyprland.lua starts the
 # receiver; Nautilus sends through Scripts → Send to device (right-click on files).
 set -euo pipefail
 
