@@ -6,7 +6,7 @@
 
 # Environment
 
-- This machine is an aarch64 VM used for testing; real targets are probably x86_64. Flag anything arch-specific.
+- This machine is x86_64 bare metal (Arch Linux, AMD CPU and GPU), not a VM.
 
 # Secrets: never read .envrc
 
