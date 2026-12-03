@@ -359,6 +359,10 @@ yay -S --needed --noconfirm brave-origin-bin
 yay -S --needed --noconfirm google-chrome
 # cliamp: Winamp-style terminal music player (SUPER + SHIFT + M)
 yay -S --needed --noconfirm cliamp-bin
+# Its yt-dlp (a dependency) reads the browser's YouTube cookies (cookies_from in
+# cliamp's config.toml); Chrome and Brave keep their key in gnome-keyring, which
+# yt-dlp reaches only through python-secretstorage
+sudo pacman -S --needed --noconfirm python-secretstorage
 # Disktree: treemap of what fills a disk, to mark and trash it (glib2's gio trash)
 yay -S --needed --noconfirm disktree-bin
 # gtypist: GNU Typist, touch-typing lessons in the terminal. Its tarball is signed and
