@@ -363,6 +363,17 @@ yay -S --needed --noconfirm cliamp-bin
 # cliamp's config.toml); Chrome and Brave keep their key in gnome-keyring, which
 # yt-dlp reaches only through python-secretstorage
 sudo pacman -S --needed --noconfirm python-secretstorage
+# YouTube Music from the Chrome sign-in. cliamp owns config.toml (it saves the theme
+# there), so only this table is seeded. The keyring is named: under Hyprland yt-dlp
+# can't tell which one the desktop uses, falls back to plain text and decrypts nothing,
+# and `cliamp setup` writes plain "chrome"
+cliamp_conf=$HOME/.config/cliamp/config.toml
+mkdir -p "${cliamp_conf%/*}"
+if ! grep -qsx '\[ytmusic\]' "$cliamp_conf"; then
+  printf '\n[ytmusic]\nenabled = true\ncookies_from = "chrome+gnomekeyring"\n' >>"$cliamp_conf"
+else
+  sed -i 's/^cookies_from = "\(chrome\|brave\)"$/cookies_from = "\1+gnomekeyring"/' "$cliamp_conf"
+fi
 # Disktree: treemap of what fills a disk, to mark and trash it (glib2's gio trash)
 yay -S --needed --noconfirm disktree-bin
 # gtypist: GNU Typist, touch-typing lessons in the terminal. Its tarball is signed and
