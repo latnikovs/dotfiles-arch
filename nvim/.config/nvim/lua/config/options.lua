@@ -8,3 +8,7 @@ require("config.remote_clipboard").setup()
 -- error. Checking against all three keeps real typos flagged in each. Neovim
 -- offers to download the lv/ru spell files the first time they are missing.
 vim.opt.spelllang = { "en", "lv", "ru" }
+
+-- Off: notes don't start sentences with a capital, and the check underlines
+-- every word after a "?" or "." in them.
+vim.opt.spellcapcheck = ""

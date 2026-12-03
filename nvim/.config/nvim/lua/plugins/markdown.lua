@@ -14,6 +14,9 @@ return {
   {
     "mfussenegger/nvim-lint",
     opts = {
+      -- No markdownlint while editing: it flags notes (tab-indented lists,
+      -- blank lines) as errors. Run markdownlint-cli2 by hand on docs instead.
+      linters_by_ft = { markdown = {} },
       linters = {
         ["markdownlint-cli2"] = {
           prepend_args = vim.fn.filereadable(config) == 1 and { "--config", config } or {},
