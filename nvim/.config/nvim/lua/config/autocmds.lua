@@ -22,3 +22,13 @@ vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged", "FocusLost", "BufLea
     end
   end,
 })
+
+-- Spelling off by default in prose buffers, where LazyVim's lazyvim_wrap_spell
+-- turns it on; wrap stays. <leader>us turns it back on for a buffer.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("no_spell", { clear = true }),
+  pattern = { "markdown", "text", "gitcommit" },
+  callback = function()
+    vim.opt_local.spell = false
+  end,
+})
