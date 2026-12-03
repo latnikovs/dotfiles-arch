@@ -3,7 +3,6 @@
 #
 
 typeset -U path
-export PATH="$HOME/.local/bin:$PATH"
 
 # Untracked secrets (API keys etc.) as KEY=value lines, exported. Keep it 0600.
 if [[ -f ~/.config/secrets.env ]]; then

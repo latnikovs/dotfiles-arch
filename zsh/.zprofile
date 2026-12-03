@@ -7,6 +7,10 @@
 # takes over in terminals.
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 
+# User binaries (wayshare, scripts) for everything, not only interactive shells; ahead
+# of the mise shims as before
+export PATH="$HOME/.local/bin:$PATH"
+
 # gcr-ssh-agent (enabled by install.sh); an agent forwarded over SSH wins
 export SSH_AUTH_SOCK=${SSH_AUTH_SOCK:-$XDG_RUNTIME_DIR/gcr/ssh}
 
