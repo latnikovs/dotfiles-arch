@@ -912,18 +912,19 @@ KEYRING
   )
   echo Default_Keyring >"$keyrings/default"
 fi
-# The login keyring is still unlocked with the login password (tty or tuigreet), and
-# re-encrypted when passwd changes it. PAM keeps one stack per type, so appending
-# lands each line last in its stack; optional means a keyring failure never blocks
-# a login.
+# PAM only starts the daemon. Its auth and password hooks would make a "login"
+# keyring locked with the login password, and the auto-login, which has no password,
+# then prompts for it every boot. PAM keeps one stack per type, so appending lands
+# the line last in its stack; optional means a keyring failure never blocks a login.
+# Older installs had the auth and password lines: they are removed.
 pam_add() {
   grep -qxF "$2" "$1" || echo "$2" | sudo tee -a "$1" >/dev/null
 }
 for pam in login greetd; do
-  pam_add /etc/pam.d/$pam "auth       optional     pam_gnome_keyring.so"
   pam_add /etc/pam.d/$pam "session    optional     pam_gnome_keyring.so auto_start"
+  sudo sed -i '/^auth \+optional \+pam_gnome_keyring\.so$/d' /etc/pam.d/$pam
 done
-pam_add /etc/pam.d/passwd "password   optional     pam_gnome_keyring.so"
+sudo sed -i '/^password \+optional \+pam_gnome_keyring\.so$/d' /etc/pam.d/passwd
 
 # SSH agent that asks for key passphrases graphically and can remember them in
 # the keyring. .zprofile points SSH_AUTH_SOCK at it.
