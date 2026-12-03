@@ -149,8 +149,11 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("OZONE_PLATFORM", "wayland")
 
 -- XWayland apps draw at 1x instead of being stretched (blurry) on scaled
--- monitors. GDK_SCALE=2 would scale GTK ones up; left out until the
--- desktop's monitor scale is known.
+-- monitors, so they look small at fractional scales like 1.5. Turning this
+-- off would also make XWayland games and streams render at the lower logical
+-- resolution and get stretched up. Scale the few X11 apps per app instead
+-- (their own scale setting, or a per-app env var), never with a global
+-- GDK_SCALE: it takes whole numbers only, and the scale differs per machine.
 hl.config({
     xwayland = {
         force_zero_scaling = true,
