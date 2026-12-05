@@ -5,5 +5,5 @@ set -euo pipefail
 if [[ $(quickshell ipc call caffeine toggle) == on ]]; then
     notify-send -a notifications -u low "Caffeine on" "The screen stays awake"
 else
-    notify-send -a notifications -u low "Caffeine off" "Locks after 5 idle minutes again"
+    notify-send -a notifications -u low "Caffeine off" "Locks after 15 idle minutes again"
 fi
