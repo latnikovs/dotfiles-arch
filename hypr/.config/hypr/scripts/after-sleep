@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Usage: after-sleep   hypridle's after_sleep_cmd: turn the screens on and restart hypridle
+#
+# The key that wakes the machine doesn't reach Hyprland, so hypridle's timers aren't re-armed
+# on resume and the screens would stay on at the lock screen. A fresh hypridle counts from now,
+# so they go off again after 5 idle minutes. This script outlives the hypridle it kills.
+set -euo pipefail
+
+~/.config/hypr/scripts/dpms on
+pkill -x hypridle || true
+while pidof hypridle >/dev/null; do sleep 0.1; done
+setsid -f hypridle >/dev/null 2>&1
