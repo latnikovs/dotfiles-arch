@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Daily restic backup of the KeePass database to a Google Cloud Storage bucket,
+# encrypted by restic before it leaves the machine. Optional: it asks first, then
+# asks for each choice, and creates only what is missing:
+#   - a GCP project (with a billing account), or an existing one
+#   - a bucket <project>-restic with 90 days of soft delete and no public access
+#   - a custom role with only the four object permissions restic uses, and a
+#     service account per machine (restic-<host>) holding it on that bucket only
+#   - in ~/.config/restic (mode 700): the service account's key, the repository
+#     password and an env file, none of them ever printed or put in this repo
+#   - restic-backup.service and .timer (daily) in ~/.config/systemd/user
+#
+# gcloud runs with CLOUDSDK_CONFIG=~/.config/gcloud-personal (unless set), so the
+# personal Google account is kept apart from work ones.
+#
+# Usage: restic/setup          set up, asking first (safe to run again)
+#        restic/setup --units  install and start the units if already set up,
+#                              otherwise say so (install.sh)
+set -euo pipefail
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+dir=$HOME/.config/restic
+env=$dir/env pass=$dir/pass key=$dir/gcs-sa.json
+units=$HOME/.config/systemd/user
+
+configured() { [[ -s $env && -s $pass && -s $key ]]; }
+install_units() {
+    install -Dm644 -t "$units" restic-backup.service restic-backup.timer
+    systemctl --user daemon-reload
+    systemctl --user enable --now restic-backup.timer
+}
+
+if [[ ${1:-} == --units ]]; then
+    if configured; then
+        install_units
+    else
+        echo "Backups aren't set up; run ~/dotfiles/restic/setup"
+    fi
+    exit 0
+fi
+
+if configured; then
+    install_units
+    echo "Already set up ($env); units installed, timer on"
+    exit 0
+fi
+
+ask() { # ask <prompt> <default>: the answer, or the default on Enter
+    local answer
+    read -rp "$1${2:+ [$2]}: " answer </dev/tty
+    printf '%s\n' "${answer:-$2}"
+}
+confirm() { [[ $(ask "$1 (y/N)" '') == [yY]* ]]; }
+
+confirm 'Set up daily backups of the KeePass database to Google Cloud Storage?' || exit 0
+
+command -v restic >/dev/null || sudo pacman -S --needed --noconfirm restic
+command -v gcloud >/dev/null || {
+    echo "gcloud isn't installed (it comes from mise: mise install)" >&2
+    exit 1
+}
+export CLOUDSDK_CONFIG=${CLOUDSDK_CONFIG:-$HOME/.config/gcloud-personal}
+
+account=$(gcloud config get-value account 2>/dev/null || true)
+if [[ -z $account ]] || ! confirm "Use the Google account $account?"; then
+    gcloud auth login
+    account=$(gcloud config get-value account 2>/dev/null)
+fi
+
+project=$(ask 'GCP project ID (an existing one, or a new one to create)' "personal-backups-$(openssl rand -hex 3)")
+if ! gcloud projects describe "$project" >/dev/null 2>&1; then
+    confirm "Create the project $project as $account?" || exit 1
+    gcloud projects create "$project" --name='Personal backups'
+    gcloud billing accounts list --filter=open=true --format='table(name,displayName)'
+    billing=$(ask 'Billing account ID for it' "$(gcloud billing accounts list --filter=open=true --format='value(name)' --limit=1)")
+    gcloud billing projects link "$project" --billing-account="$billing" >/dev/null
+fi
+gcloud services enable storage.googleapis.com iam.googleapis.com --project="$project"
+
+bucket=$project-restic
+if ! gcloud storage buckets describe "gs://$bucket" >/dev/null 2>&1; then
+    region=$(ask 'Bucket region' europe-north1)
+    gcloud storage buckets create "gs://$bucket" --project="$project" --location="$region" \
+        --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=90d
+fi
+
+# Only what restic does: write, read and list objects, and delete them (pruning and
+# its lock files). Not bucket settings, IAM, or purging soft-deleted objects.
+role=projects/$project/roles/resticRepository
+if ! gcloud iam roles describe "$role" >/dev/null 2>&1; then
+    gcloud iam roles create resticRepository --project="$project" --stage=GA \
+        --title='restic repository' --description='Objects in the restic bucket: create, read, list, delete' \
+        --permissions=storage.objects.create,storage.objects.get,storage.objects.list,storage.objects.delete
+fi
+host=$(hostnamectl hostname | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' -)
+sa=restic-$host@$project.iam.gserviceaccount.com
+if ! gcloud iam service-accounts describe "$sa" --project="$project" >/dev/null 2>&1; then
+    gcloud iam service-accounts create "restic-$host" --project="$project" --display-name="restic on $host"
+fi
+# A new role takes a few seconds to be usable in a binding
+for try in {1..12}; do
+    gcloud storage buckets add-iam-policy-binding "gs://$bucket" --member="serviceAccount:$sa" \
+        --role="$role" >/dev/null 2>&1 && break
+    ((try < 12)) || {
+        echo "Couldn't give $sa the role on gs://$bucket" >&2
+        exit 1
+    }
+    sleep 10
+done
+
+(umask 077 && mkdir -p "$dir")
+chmod 700 "$dir"
+if [[ ! -s $key ]]; then
+    (umask 077 && gcloud iam service-accounts keys create "$key" --iam-account="$sa" --project="$project")
+fi
+(umask 077 && cat >"$env" <<EOF)
+RESTIC_REPOSITORY=gs:$bucket:/restic
+RESTIC_PASSWORD_FILE=$pass
+GOOGLE_PROJECT_ID=$project
+GOOGLE_APPLICATION_CREDENTIALS=$key
+EOF
+set -a
+# shellcheck source=/dev/null
+. "$env"
+set +a
+
+# An existing repository (another machine, or a reinstall) keeps its password: it's
+# typed in from the recovery kit, never echoed. A new one gets a random password.
+if gcloud storage ls "gs://$bucket/restic/config" >/dev/null 2>&1; then
+    if [[ ! -s $pass ]]; then
+        read -rsp 'The repository exists: its password, from the recovery kit: ' secret </dev/tty
+        echo
+        (umask 077 && printf '%s\n' "$secret" >"$pass")
+        unset secret
+    fi
+    restic cat config >/dev/null || {
+        rm -f "$pass"
+        echo 'Wrong password; run restic/setup again' >&2
+        exit 1
+    }
+else
+    [[ -s $pass ]] || (umask 077 && openssl rand -base64 32 >"$pass")
+    restic init
+    echo
+    echo "Write the repository password on paper for the recovery kit. Read it with"
+    echo "  cat $pass"
+    echo "in a terminal of your own; without it the backups can't be restored."
+    echo
+fi
+
+install_units
+systemctl --user start restic-backup.service
+restic snapshots --tag kdbx --compact

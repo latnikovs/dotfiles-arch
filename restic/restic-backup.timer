@@ -1,0 +1,11 @@
+# Installed by restic/setup (dotfiles); see there
+[Unit]
+Description=Daily restic backup
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

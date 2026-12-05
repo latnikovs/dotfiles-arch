@@ -95,6 +95,7 @@ The UTM virtual machine I use for testing installs with
 - Add the Mac's public key to `~/.ssh/authorized_keys`. The SSH server only
   accepts keys, and the firewall only lets it in over Tailscale.
 - Give Strongbox on the iPhone its key (below)
+- Optionally, backups: `~/dotfiles/restic/setup` (below)
 - `gh auth login`
 - Sign in to Thunderbird (SUPER+M), Teams (SUPER+Y) and WhatsApp (SUPER+U)
 - Pair Syncthing with the other machines (below)
@@ -114,6 +115,18 @@ echo "restrict $(cat ~/strongbox-iphone.pub)" | sudo tee -a /etc/ssh/authorized_
 Move the private key to the phone (AirDrop from the Mac), delete both files, and
 add the database in Strongbox from SFTP: host = this machine's Tailscale name,
 user `strongbox`, that key, path `/passwords/my-passwords.kdbx`.
+
+### Backups (restic, optional)
+
+`restic/setup` sets up a daily backup of the KeePass database to a Google Cloud
+Storage bucket, encrypted by restic before it leaves the machine. It asks first,
+then for the Google account, project and region, and creates only what's
+missing: the project, a bucket with 90 days of soft delete, and a service
+account per machine that can only create, read, list and delete objects in it.
+The key, the repository password and the bucket's settings stay in
+`~/.config/restic`, never in this repo. On a new machine with an existing
+bucket it asks for the repository password (from the paper recovery kit), so
+keep that written down. `install.sh` only reinstalls the units once it's set up.
 
 ### Syncthing
 

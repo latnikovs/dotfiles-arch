@@ -620,6 +620,13 @@ step 'Strongbox SFTP (passwords folder only)'
 # user, which sees only that folder (strongbox/setup; its key goes in by hand)
 strongbox/setup
 
+step 'Backups (restic)'
+# Optional: a daily, encrypted backup of the KeePass database to Google Cloud Storage.
+# Setting it up asks questions, so install.sh doesn't: run restic/setup once. Here it
+# only reinstalls the units on a machine that already has it set up.
+backups=$(restic/setup --units)
+[[ -z $backups ]] || note "$backups"
+
 step 'Maintenance timers'
 # Weekly upkeep: paccache keeps the last three versions of each package, fstrim
 # tells the SSD which blocks are free, fwupd refreshes the firmware list (updates

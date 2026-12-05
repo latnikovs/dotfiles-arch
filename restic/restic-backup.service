@@ -1,0 +1,11 @@
+# Installed by restic/setup (dotfiles); see there
+[Unit]
+Description=restic backup of KeePass database to GCS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/restic/env
+ExecStart=/usr/bin/restic backup --tag kdbx %h/Documents/passwords/my-passwords.kdbx
+ExecStartPost=/usr/bin/restic forget --tag kdbx --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune

@@ -165,6 +165,8 @@ arch-audit
 kernel-modules-hook
 # Firmware updates (BIOS, SSD, peripherals) from LVFS: fwupdmgr refresh && fwupdmgr update
 fwupd
+# Encrypted backups of the KeePass database to Google Cloud Storage (restic/setup)
+restic
 # Firewall (install.sh: nothing comes in except over Tailscale)
 ufw
 # Out of memory: earlyoom stops the biggest program before the desktop freezes, and
