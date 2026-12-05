@@ -94,9 +94,26 @@ The UTM virtual machine I use for testing installs with
 - `tailscale up --operator=$USER`, so the bar can drive Tailscale without `sudo`
 - Add the Mac's public key to `~/.ssh/authorized_keys`. The SSH server only
   accepts keys, and the firewall only lets it in over Tailscale.
+- Give Strongbox on the iPhone its key (below)
 - `gh auth login`
 - Sign in to Thunderbird (SUPER+M), Teams (SUPER+Y) and WhatsApp (SUPER+U)
 - Pair Syncthing with the other machines (below)
+
+### Strongbox (iPhone)
+
+Strongbox opens the KeePass database over SFTP, through Tailscale, as the
+`strongbox` user. `strongbox/setup` locks that user into `/srv/sftp/strongbox`,
+where `~/Documents/passwords` is mounted with bindfs, so the phone sees that
+folder and nothing else. Make a key for the phone and allow it:
+
+```sh
+ssh-keygen -t ed25519 -f ~/strongbox-iphone -C strongbox-iphone
+echo "restrict $(cat ~/strongbox-iphone.pub)" | sudo tee -a /etc/ssh/authorized_keys/strongbox
+```
+
+Move the private key to the phone (AirDrop from the Mac), delete both files, and
+add the database in Strongbox from SFTP: host = this machine's Tailscale name,
+user `strongbox`, that key, path `/passwords/my-passwords.kdbx`.
 
 ### Syncthing
 

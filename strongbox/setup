@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Strongbox on the iPhone opens the KeePass database over SFTP and sees nothing
+# else. It logs in as `strongbox`, a user with no shell and no password, locked
+# (chroot) into /srv/sftp/strongbox, where ~/Documents/passwords is mounted with
+# bindfs. The mount maps strongbox to you, so the phone acts as the owner there and
+# what it writes is stored as yours: KeePassXC, kp-secret and Syncthing see ordinary
+# files. SSH is reachable only over Tailscale (the firewall in install.sh).
+#
+# The phone's public key goes in /etc/ssh/authorized_keys/strongbox by hand (README).
+#
+# Usage: strongbox/setup   (install.sh runs it; safe to run again)
+set -euo pipefail
+
+owner=$(id -un)
+group=$(id -gn)
+folder=$HOME/Documents/passwords
+chroot=/srv/sftp/strongbox
+mnt=$chroot/passwords
+conf=/etc/ssh/sshd_config.d/90-strongbox.conf
+keys=/etc/ssh/authorized_keys/strongbox
+
+yay -S --needed --noconfirm bindfs
+
+if ! id strongbox &>/dev/null; then
+    sudo useradd --system --user-group --no-create-home --home-dir / \
+        --shell /usr/bin/nologin strongbox
+fi
+# '*' = no password to log in with; useradd's '!' would make sshd treat the
+# account as locked and refuse the key
+sudo usermod -p '*' strongbox
+
+mkdir -p "$folder"
+# sshd wants the chroot owned by root and writable by no one else, all the way up
+sudo install -d -m755 -o root -g root "$chroot"
+if ! mountpoint -q "$mnt"; then
+    sudo install -d -m755 -o root -g root "$mnt"
+fi
+
+# Mounted at boot, once /home is
+line="$folder $mnt fuse.bindfs map=$owner/strongbox:@$group/@strongbox,allow_other,x-systemd.requires-mounts-for=$HOME 0 0"
+if ! grep -qxF "$line" /etc/fstab; then
+    sudo sed -i "\\# $mnt #d" /etc/fstab
+    printf '%s\n' "$line" | sudo tee -a /etc/fstab >/dev/null
+    sudo systemctl daemon-reload
+    if mountpoint -q "$mnt"; then
+        sudo umount "$mnt"
+    fi
+fi
+mountpoint -q "$mnt" || sudo mount "$mnt"
+
+# Only strongbox is chrooted, SFTP only, no forwarding or terminal. Its keys live
+# outside the chroot, owned by root.
+sudo install -d -m755 -o root -g root "${keys%/*}"
+[[ -e $keys ]] || sudo install -m644 -o root -g root /dev/null "$keys"
+sudo install -Dm644 /dev/stdin "$conf" <<'CONF'
+Match User strongbox
+    AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+    ChrootDirectory /srv/sftp/strongbox
+    ForceCommand internal-sftp -d /passwords
+    DisableForwarding yes
+    PermitTTY no
+    PermitTunnel no
+CONF
+# A broken config, or a Match that reaches past this file to other users, would
+# lock out every SSH login at the next restart: take the file away and stop.
+if ! sudo sshd -t ||
+    ! sudo sshd -T -C "user=$owner,host=localhost,addr=127.0.0.1" | grep -ix 'chrootdirectory none' >/dev/null ||
+    ! sudo sshd -T -C "user=strongbox,host=localhost,addr=127.0.0.1" | grep -ix "chrootdirectory $chroot" >/dev/null; then
+    sudo rm -f "$conf"
+    echo "strongbox/setup: sshd rejected $conf, removed it" >&2
+    exit 1
+fi
+if systemctl is-active --quiet sshd.service; then
+    sudo systemctl reload sshd.service
+fi

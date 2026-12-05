@@ -615,6 +615,11 @@ CONF
 sudo sshd -t
 sudo systemctl enable --now sshd.service
 
+step 'Strongbox SFTP (passwords folder only)'
+# Strongbox on the iPhone opens ~/Documents/passwords over SFTP as its own chrooted
+# user, which sees only that folder (strongbox/setup; its key goes in by hand)
+strongbox/setup
+
 step 'Maintenance timers'
 # Weekly upkeep: paccache keeps the last three versions of each package, fstrim
 # tells the SSD which blocks are free, fwupd refreshes the firmware list (updates
