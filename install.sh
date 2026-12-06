@@ -351,7 +351,7 @@ if ! command -v yay >/dev/null; then
   sudo pacman -U --needed --noconfirm "${yay_pkgs[@]}"
   rm -rf "$yay_build"
 fi
-step 'Brave Origin, Chrome, cliamp, Disktree, gtypist (AUR)'
+step 'Brave Origin, Chrome, cliamp, Disktree, gtypist, OpenSCAD (AUR)'
 # Brave Origin: Brave without Rewards, Wallet, VPN and the AI assistant
 yay -S --needed --noconfirm brave-origin-bin
 # Google Chrome, for Claude in Chrome (its extension comes from the policies below);
@@ -384,6 +384,11 @@ if ! gpg --list-keys "$gtypist_key" &>/dev/null; then
   curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/keys/pgp/$gtypist_key.asc?h=gtypist" | gpg --import
 fi
 yay -S --needed --noconfirm gtypist
+# OpenSCAD: 3D CAD from scripts (.scad), for 3D printing. Built from master: extra's
+# openscad is the 2021.01 release, without the Manifold renderer (much faster on big
+# models). `updates run` doesn't pass --devel, so it stays at the commit it was built
+# from; `yay -S openscad-git` rebuilds it
+yay -S --needed --noconfirm openscad-git
 # MediaTek MT7927 Wi-Fi 7 card (PCI 14c3:7927): its Bluetooth firmware isn't in
 # linux-firmware (only the Wi-Fi blobs are), so the AUR package extracts it from the
 # ASUS Windows driver. Drop it once linux-firmware-mediatek ships
